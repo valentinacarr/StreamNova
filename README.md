@@ -5,7 +5,9 @@ Aplicación web para comprar y administrar planes de suscripción de servicios d
 
 **Sin capa Service, sin REST y sin servlets escritos a mano:** los controladores MVC usan directamente los repositorios de Spring Data y DAO con `EntityManager`, y las reglas de negocio están dentro de las entidades.
 
-🔗 **Demo en línea:** _(pendiente de despliegue en Render)_ · Usuarios de prueba con clave `Demo1234`: `laura@correo.test`, `admin@streamnova.test`, `gestor@streamnova.test`, `soporte@streamnova.test`, `auditor@streamnova.test`
+🔗 **Demo en línea: https://streamnova-sm46.onrender.com**. Usa el plan gratis de Render: si nadie la ha usado en un rato, la primera visita tarda cerca de un minuto en despertar.
+
+Usuarios de prueba, todos con la clave `Demo1234`: `laura@correo.test` (Cliente), `admin@streamnova.test`, `gestor@streamnova.test`, `soporte@streamnova.test` y `auditor@streamnova.test`.
 
 APP UI
 ------
@@ -212,12 +214,16 @@ Cómo ejecutarlo en local (XAMPP)
 | `PASARELA_SECRETO` | Secreto con que se firman las notificaciones de pago | valor de desarrollo |
 | `BANDEJA_PRUEBAS` | Bandeja pública de correos simulados (`/dev/bandeja`) | `true` |
 
-Despliegue en línea (Render + MySQL de Aiven)
----------------------------------------------
+Despliegue en línea (Render + TiDB Cloud)
+-----------------------------------------
 
-1. Crea un MySQL gratis en [Aiven](https://aiven.io) y copia el host, el puerto, el usuario y la contraseña.
+La demo corre en **Render** (plan gratis, con Docker) y usa como base de datos **TiDB Cloud Starter**, que es compatible con MySQL y gratis.
+
+1. En [TiDB Cloud](https://tidbcloud.com), crea una instancia **Starter** compatible con MySQL; conviene la región Oregón (us-west-2), cerca de Render. Luego abre **Connect** y copia el host, el puerto, el usuario y la contraseña.
 2. En [Render](https://render.com), elige **New → Blueprint** y selecciona este repositorio. Render lee `render.yaml` y construye el `Dockerfile`.
-3. Llena `DB_URL` con `jdbc:mysql://HOST:PUERTO/defaultdb?sslMode=REQUIRED&serverTimezone=UTC`, y también `DB_USER` y `DB_PASSWORD`.
+3. Llena las variables:
+   - `DB_URL` con `jdbc:mysql://HOST:4000/streamnova?createDatabaseIfNotExist=true&sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3&serverTimezone=UTC`
+   - `DB_USER` y `DB_PASSWORD` con los datos de TiDB.
 4. Al terminar, Render da un enlace `https://streamnova-xxxx.onrender.com`. En el plan gratis, la app se duerme si nadie la usa y tarda cerca de un minuto en despertar.
 
 Equipo
