@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Compra ' + ${orden.codigo})}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container py-4" style="max-width: 760px">
+    <a th:href="@{/cliente/compras}" class="small"><i class="bi bi-arrow-left"></i> Mis compras</a>
+    <div class="sn-panel p-4 mt-2 mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+            <div>
+                <div class="sn-servicio" th:text="${orden.plan.servicio.nombre}">Servicio</div>
+                <h1 class="h4 mb-1" th:text="${orden.plan.nombre}">Plan</h1>
+                <div class="small text-secondary">Orden <code th:text="${orden.codigo}">SN-</code> · <span th:text="${@fmt.fecha(orden.creadaEn)}">fecha</span></div>
+            </div>
+            <div class="text-end">
+                <div class="sn-precio" th:text="${@fmt.cop(orden.montoCop)}">$0</div>
+                <span class="badge"
+                      th:classappend="${orden.estado.name() == 'PAGADA'} ? 'text-bg-success' : (${orden.estado.name() == 'FALLIDA'} ? 'text-bg-danger' : 'text-bg-secondary')"
+                      th:text="${orden.estado}">estado</span>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragmentos :: alertas}"></div>
+
+    <div th:if="${orden.descuentoCop > 0}" class="sn-panel p-3 mb-3 small">
+        <div class="d-flex justify-content-between"><span>Precio del plan</span><span th:text="${@fmt.cop(orden.montoBaseCop)}">$0</span></div>
+        <div class="d-flex justify-content-between" style="color: var(--menta)">
+            <span><i class="bi bi-ticket-perforated"></i> Cupón <code th:text="${orden.cupon.codigo}">COD</code> (<span th:text="${orden.cupon.porcentaje}">10</span> %)</span>
+            <span th:text="'− ' + ${@fmt.cop(orden.descuentoCop)}">-$0</span></div>
+        <div class="d-flex justify-content-between fw-bold mt-1"><span>Total</span><span th:text="${@fmt.cop(orden.montoCop)}">$0</span></div>
+    </div>
+
+    <div th:if="${orden.estado.name() == 'PENDIENTE'}" class="sn-panel p-4 mb-3">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-7" th:if="${orden.cupon == null}">
+                <form th:action="@{/cliente/compras/{c}/cupon(c=${orden.codigo})}" method="post" class="d-flex gap-2">
+                    <div class="flex-grow-1">
+                        <label class="form-label small" for="cupon"><i class="bi bi-ticket-perforated"></i> ¿Tienes un cupón?</label>
+                        <input class="form-control text-uppercase" id="cupon" name="cupon" required maxlength="30" placeholder="VERANO10">
+                    </div>
+                    <button class="btn btn-outline-warning align-self-end">Aplicar</button>
+                </form>
+            </div>
+            <div class="col-md-5 ms-auto text-md-end">
+                <div class="small text-secondary">Total a pagar</div>
+                <div class="sn-precio mb-2" th:text="${@fmt.cop(orden.montoCop)}">$0</div>
+                <a class="btn btn-warning" th:href="@{/pasarela/checkout/{c}(c=${orden.codigo})}"><i class="bi bi-credit-card"></i> Ir a pagar</a>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${orden.estado.name() == 'FALLIDA'}" class="alert alert-danger">
+        La pasarela rechazó el pago. No se entregó ningún acceso. Puedes volver a comprar desde el <a th:href="@{/catalogo}">catálogo</a>.
+    </div>
+
+    <div th:if="${suscripcion != null}" class="sn-credencial p-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 mb-0"><i class="bi bi-key-fill text-warning"></i> Tus datos de acceso</h2>
+            <span class="badge" th:classappend="${suscripcion.estado.name() == 'VIGENTE'} ? 'text-bg-success' : 'text-bg-secondary'"
+                  th:text="${suscripcion.estado}">VIGENTE</span>
+        </div>
+        <p class="small opacity-75">Solo tú puedes ver estos datos. Ni soporte ni otros roles tienen acceso a ellos.</p>
+        <div class="row g-3" th:if="${credencial != null}">
+            <div class="col-sm-6"><div class="small opacity-75">Usuario del servicio</div><code th:text="${credencial.usuarioServicio}">usuario</code></div>
+            <div class="col-sm-6"><div class="small opacity-75">Contraseña</div><code th:text="${credencial.claveServicio}">clave</code></div>
+        </div>
+        <hr class="border-light opacity-25">
+        <div class="row small">
+            <div class="col-4"><div class="opacity-75">Inicio</div><span th:text="${@fmt.fecha(suscripcion.fechaInicio)}"></span></div>
+            <div class="col-4"><div class="opacity-75">Vence</div><span th:text="${@fmt.fecha(suscripcion.fechaVencimiento)}"></span></div>
+            <div class="col-4"><div class="opacity-75">Días restantes</div><strong th:text="${diasRestantes}">30</strong></div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

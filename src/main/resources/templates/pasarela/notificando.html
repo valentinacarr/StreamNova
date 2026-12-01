@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Procesando pago')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container py-5">
+    <div class="sn-pasarela sn-auth mx-auto p-4 text-center">
+        <div class="spinner-border text-warning mb-3" role="status" aria-hidden="true"></div>
+        <h1 class="h5">Procesando tu pago…</h1>
+        <p class="small text-secondary">La pasarela está notificando el resultado a StreamNova.</p>
+        <!-- Evento firmado que la pasarela entrega a StreamNova -->
+        <form id="notificacion" th:action="@{/pagos/notificacion}" method="post">
+            <input type="hidden" name="transaccionId" th:value="${transaccionId}">
+            <input type="hidden" name="referencia" th:value="${referencia}">
+            <input type="hidden" name="estado" th:value="${estado}">
+            <input type="hidden" name="montoCop" th:value="${montoCop}">
+            <input type="hidden" name="firma" th:value="${firma}">
+            <noscript><button class="btn btn-warning">Continuar</button></noscript>
+        </form>
+        <p class="small text-secondary mb-0">Transacción <code th:text="${transaccionId}">TX</code></p>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: footer}"></footer>
+<script>setTimeout(function () { document.getElementById('notificacion').submit(); }, 900);</script>
+</body>
+</html>

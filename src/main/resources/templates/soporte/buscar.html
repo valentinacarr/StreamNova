@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Soporte')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container py-4">
+    <h1 class="h3">Buscar compras de un cliente</h1>
+    <p class="text-secondary">Busca por correo del cliente o por código de orden. Nunca se muestran datos de acceso.</p>
+    <form class="d-flex gap-2 mb-3" method="get" th:action="@{/soporte}" style="max-width: 560px">
+        <input class="form-control" name="q" th:value="${q}" placeholder="laura@correo.test o SN-DEMO001" aria-label="Buscar">
+        <button class="btn btn-primary"><i class="bi bi-search"></i> Buscar</button>
+    </form>
+    <div th:replace="~{fragmentos :: alertas}"></div>
+    <div class="sn-panel p-3 table-responsive" th:if="${ordenes != null and !#lists.isEmpty(ordenes)}">
+        <table class="table mb-0">
+            <thead><tr><th>Código</th><th>Cliente</th><th>Plan</th><th>Fecha</th><th class="text-end">Monto</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${ordenes}">
+                <td><code th:text="${o.codigo}">SN-</code></td>
+                <td class="small" th:text="${o.cliente.correo}">correo</td>
+                <td th:text="${o.plan.nombre}">Plan</td>
+                <td th:text="${@fmt.fecha(o.creadaEn)}">fecha</td>
+                <td class="text-end" th:text="${@fmt.cop(o.montoCop)}">$0</td>
+                <td><span class="badge"
+                          th:classappend="${o.estado.name() == 'PAGADA'} ? 'text-bg-success' : (${o.estado.name() == 'FALLIDA'} ? 'text-bg-danger' : 'text-bg-secondary')"
+                          th:text="${o.estado}">estado</span></td>
+                <td class="text-end">
+                    <form th:action="@{/soporte/reenviar/{c}(c=${o.codigo})}" method="post" class="m-0"
+                          onsubmit="return confirm('¿Reenviar los datos de acceso al correo del titular?');">
+                        <input type="hidden" name="q" th:value="${q}">
+                        <button class="btn btn-sm btn-outline-warning text-nowrap" th:disabled="${o.estado.name() != 'PAGADA'}"
+                                title="Envía el acceso solo al correo del titular"><i class="bi bi-send"></i> Reenviar acceso</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Bandeja de pruebas')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container py-4" style="max-width: 900px">
+    <h1 class="h3">Bandeja de pruebas <span class="badge text-bg-warning fs-6 align-middle">solo entorno local</span></h1>
+    <p class="text-secondary">Simula la bandeja de pruebas del proveedor de correo: aquí llegan todos los correos que StreamNova "envía"
+        (recuperación, confirmación de compra, aviso de vencimiento y reenvío de acceso). Se apaga con <code>BANDEJA_PRUEBAS=false</code>.</p>
+    <div class="accordion" id="bandeja">
+        <div class="accordion-item mb-2" th:each="c, i : ${correos}">
+            <h2 class="accordion-header">
+                <button class="accordion-button" th:classappend="${!i.first} ? 'collapsed'" type="button" data-bs-toggle="collapse"
+                        th:attr="data-bs-target='#correo' + ${c.id}">
+                    <span class="badge text-bg-light me-2" th:text="${c.tipo}">TIPO</span>
+                    <span class="me-auto"><span th:text="${c.asunto}">Asunto</span><br>
+                        <small class="text-secondary" th:text="'Para: ' + ${c.destinatario}">para</small></span>
+                    <small class="text-secondary ms-3" th:text="${@fmt.fecha(c.enviadoEn)}">fecha</small>
+                </button>
+            </h2>
+            <div th:id="'correo' + ${c.id}" class="accordion-collapse collapse" th:classappend="${i.first} ? 'show'" data-bs-parent="#bandeja">
+                <div class="accordion-body small sn-correo" th:utext="${@fmt.enlazar(c.cuerpo)}">cuerpo</div>
+            </div>
+        </div>
+    </div>
+    <div th:if="${#lists.isEmpty(correos)}" class="vidrio vacio"><i class="bi bi-envelope-open"></i><h3 class="mt-3">Sin correos todavía</h3></div>
+</main>
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

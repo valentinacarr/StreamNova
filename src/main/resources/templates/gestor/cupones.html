@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Promociones')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container py-4">
+    <h1 class="h3">Promociones</h1>
+    <p class="text-secondary">Cupones con porcentaje de descuento (1 a 50 %) y fecha de fin. Cada cliente puede usar un cupón una sola vez y no se acumulan.</p>
+    <div th:replace="~{fragmentos :: alertas}"></div>
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="sn-panel p-4">
+                <h2 class="h6"><i class="bi bi-ticket-perforated"></i> Lanzar promoción</h2>
+                <form th:action="@{/gestor/cupones}" method="post">
+                    <div class="mb-2">
+                        <label class="form-label small" for="codigo">Código</label>
+                        <input class="form-control form-control-sm text-uppercase" id="codigo" name="codigo" required maxlength="30" placeholder="VERANO10">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small" for="porcentaje">Descuento (%)</label>
+                        <input class="form-control form-control-sm" type="number" id="porcentaje" name="porcentaje" min="1" max="50" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small" for="fechaFin">Válido hasta</label>
+                        <input class="form-control form-control-sm" type="date" id="fechaFin" name="fechaFin" required th:min="${hoy}">
+                    </div>
+                    <button class="btn btn-warning btn-sm w-100">Lanzar</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="sn-panel p-3 table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>Código</th><th class="text-center">Descuento</th><th>Válido hasta</th><th class="text-center">Usos pagados</th><th>Estado</th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${cupones}">
+                        <td><code th:text="${c.codigo}">COD</code></td>
+                        <td class="text-center fw-semibold" th:text="${c.porcentaje} + ' %'">10 %</td>
+                        <td th:text="${#temporals.format(c.fechaFin, 'dd/MM/yyyy')}">fecha</td>
+                        <td class="text-center" th:text="${usos.get(c.id)}">0</td>
+                        <td>
+                            <span th:if="${c.estaVigente(hoy)}" class="badge text-bg-success">Vigente</span>
+                            <span th:unless="${c.estaVigente(hoy)}" class="badge text-bg-secondary">Vencido</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(cupones)}"><td colspan="5" class="text-center text-secondary py-3">Aún no hay promociones.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

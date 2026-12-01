@@ -1,0 +1,5 @@
+servicio;nombre;precio_cop;pantallas;descripcion
+Crunchyroll;Crunchyroll Fan;12900;1;Anime sin anuncios
+Apple TV+;Apple TV+;19900;6;Series y películas originales
+Max;Max Platino;39900;4;4K y descargas
+Netflix;Plan con error;0;1;Esta fila se rechaza con PRECIO_INVALIDO

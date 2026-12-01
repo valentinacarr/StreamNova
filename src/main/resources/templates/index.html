@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head('Inicio')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main>
+    <header class="hero">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6">
+                    <h1 class="titulo entrada">StreamNova</h1>
+                    <p class="sub entrada d1">
+                        Tus suscripciones de streaming, <b>sin chats ni transferencias</b>.
+                        Compara planes, paga en línea y recibe tu acceso apenas se aprueba el pago.
+                    </p>
+                    <div class="row g-3 entrada d2">
+                        <div class="col-6"><a th:href="@{/catalogo}" class="btn-g btn-dorado btn-ancho"><i class="bi bi-grid-1x2"></i> Catálogo</a></div>
+                        <div class="col-6" sec:authorize="!isAuthenticated()"><a th:href="@{/registro}" class="btn-g btn-violeta btn-ancho"><i class="bi bi-person-plus"></i> Crear cuenta</a></div>
+                        <div class="col-6" sec:authorize="isAuthenticated()"><a th:href="@{/inicio}" class="btn-g btn-violeta btn-ancho"><i class="bi bi-house"></i> Mi panel</a></div>
+                        <div class="col-12">
+                            <a th:href="@{/catalogo(orden='pantallas')}" class="btn-g btn-mixto btn-ancho">
+                                <i class="bi bi-search"></i> Comparar los <span class="mx-1" th:text="${totalPlanes}">0</span> planes a la venta
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="vidrio formulario entrada d2" data-tilt>
+                        <h2><i class="bi bi-stars"></i> Planes más económicos</h2>
+                        <a class="mini mb-3" th:each="p : ${planes}" th:href="@{/catalogo/{id}(id=${p.id})}">
+                            <span class="avatar" th:text="${#strings.substring(p.servicio.nombre,0,1)}">N</span>
+                            <div class="flex-grow-1">
+                                <strong th:text="${p.nombre}">Plan</strong>
+                                <span><i class="bi bi-tv me-1"></i><span th:text="${p.pantallas}">1</span> pantalla(s) · 30 días</span>
+                            </div>
+                            <div class="sn-precio fs-4" th:text="${@fmt.cop(p.precioCop)}">$0</div>
+                        </a>
+                        <div sec:authorize="!isAuthenticated()" class="small text-secondary mt-3">
+                            <i class="bi bi-person-badge"></i> Usuarios de prueba (clave <code>Demo1234</code>):
+                            <code>laura@correo.test</code>, <code>admin@streamnova.test</code>, <code>gestor@streamnova.test</code>,
+                            <code>soporte@streamnova.test</code>, <code>auditor@streamnova.test</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="pb-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4 revelar"><div class="vidrio stat" data-tilt><div class="num"><span th:attr="data-contar=${totalPlanes}" th:text="${totalPlanes}">0</span></div><small>Planes a la venta</small></div></div>
+                <div class="col-md-4 revelar"><div class="vidrio stat" data-tilt><div class="num"><span th:attr="data-contar=${totalServicios}" th:text="${totalServicios}">0</span></div><small>Servicios de streaming</small></div></div>
+                <div class="col-md-4 revelar"><div class="vidrio stat" data-tilt><div class="num"><span data-contar="30">30</span></div><small>Días por suscripción</small></div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="pb-4" th:if="${!#lists.isEmpty(todos)}">
+        <div class="container mb-3 revelar">
+            <span class="num-seccion">En cartelera</span>
+            <h2 class="h-seccion">Toda la oferta, <span class="acento">en un solo lugar.</span></h2>
+        </div>
+        <div class="marquesina">
+            <div class="pista">
+                <a class="mini" th:each="p : ${todos}" th:href="@{/catalogo/{id}(id=${p.id})}">
+                    <span class="avatar" th:text="${#strings.substring(p.servicio.nombre,0,1)}">N</span>
+                    <div><strong th:text="${p.nombre}">Plan</strong>
+                        <span th:text="${@fmt.cop(p.precioCop)} + ' · ' + ${p.pantallas} + ' pantalla(s)'">$0</span></div>
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

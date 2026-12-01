@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Mis suscripciones')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container py-4">
+    <h1 class="h3">Mis suscripciones</h1>
+    <p class="text-secondary">Cada suscripción dura 30 días desde el pago aprobado.</p>
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-4" th:each="s : ${suscripciones}">
+            <div class="card sn-card h-100" th:classappend="${s.estado.name() == 'VENCIDA'} ? 'opacity-75'">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div class="sn-servicio" th:text="${s.plan.servicio.nombre}">Servicio</div>
+                        <span class="badge" th:classappend="${s.estado.name() == 'VIGENTE'} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${s.estado}">VIGENTE</span>
+                    </div>
+                    <h2 class="h5" th:text="${s.plan.nombre}">Plan</h2>
+                    <ul class="list-unstyled small mb-3">
+                        <li>Inicio: <span th:text="${@fmt.fecha(s.fechaInicio)}"></span></li>
+                        <li>Vence: <span th:text="${@fmt.fecha(s.fechaVencimiento)}"></span></li>
+                    </ul>
+                    <div th:if="${s.estado.name() == 'VIGENTE'}" class="sn-precio mb-2"
+                         th:text="${s.diasRestantes(ahora)} + ' días restantes'">30 días restantes</div>
+                    <a th:if="${s.estado.name() == 'VIGENTE'}" class="btn btn-sm btn-primary"
+                       th:href="@{/cliente/compras/{c}(c=${s.orden.codigo})}"><i class="bi bi-key"></i> Ver datos de acceso</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div th:if="${#lists.isEmpty(suscripciones)}" class="sn-panel p-4 text-center text-secondary">
+        Aún no tienes suscripciones. <a th:href="@{/catalogo}">Mira el catálogo</a>.
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

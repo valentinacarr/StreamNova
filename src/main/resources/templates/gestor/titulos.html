@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Títulos destacados')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container py-4">
+    <a th:href="@{/gestor/planes}" class="small"><i class="bi bi-arrow-left"></i> Volver a planes</a>
+    <h1 class="h3 mt-2">Títulos destacados</h1>
+    <p class="text-secondary"><strong th:text="${plan.nombre}">Plan</strong> ·
+        <span th:text="${#lists.size(plan.titulos)} + ' de ' + ${max}">0 de 5</span> títulos. Aparecen en la ficha del plan.</p>
+    <div th:replace="~{fragmentos :: alertas}"></div>
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="sn-panel p-4">
+                <h2 class="h6"><i class="bi bi-star"></i> Destacar un título</h2>
+                <form th:action="@{/gestor/planes/{id}/titulos(id=${plan.id})}" th:object="${form}" method="post" novalidate>
+                    <div class="mb-2">
+                        <label class="form-label small" for="titulo">Título</label>
+                        <input class="form-control form-control-sm" th:field="*{titulo}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{titulo}"></div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small" for="sinopsis">Sinopsis</label>
+                        <textarea class="form-control form-control-sm" rows="3" th:field="*{sinopsis}" th:errorclass="is-invalid"></textarea>
+                        <div class="invalid-feedback" th:errors="*{sinopsis}"></div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small" for="posterUrl">URL del póster <span class="text-secondary">(opcional, https://)</span></label>
+                        <input class="form-control form-control-sm" th:field="*{posterUrl}" placeholder="https://image.tmdb.org/t/p/w342/...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small" for="tmdbId">ID en TMDB <span class="text-secondary">(opcional)</span></label>
+                        <input class="form-control form-control-sm" type="number" th:field="*{tmdbId}">
+                    </div>
+                    <button class="btn btn-primary btn-sm w-100">Destacar</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="sn-panel p-3 table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Título</th><th>Sinopsis</th><th>TMDB</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${plan.titulos}">
+                        <td class="fw-semibold" th:text="${t.titulo}">Título</td>
+                        <td class="small text-secondary" th:text="${t.sinopsis}">Sinopsis</td>
+                        <td class="small" th:text="${t.tmdbId}">-</td>
+                        <td class="text-end">
+                            <form th:action="@{/gestor/planes/{id}/titulos/{tid}/quitar(id=${plan.id},tid=${t.id})}" method="post" class="m-0">
+                                <button class="btn btn-sm btn-outline-danger">Quitar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(plan.titulos)}"><td colspan="4" class="text-center text-secondary py-3">Este plan aún no tiene títulos destacados.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

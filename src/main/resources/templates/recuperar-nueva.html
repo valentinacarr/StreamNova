@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Nueva contraseña')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main>
+    <div class="container py-5">
+        <div class="vidrio formulario sn-auth mx-auto entrada" data-tilt>
+            <h2><i class="bi bi-shield-lock"></i> Define tu contraseña nueva</h2>
+            <form th:action="@{/recuperar/{t}(t=${token})}" method="post" novalidate>
+                <div class="mb-4">
+                    <label class="etiqueta form-label" for="password">Contraseña nueva</label>
+                    <div class="campo">
+                        <i class="bi bi-lock"></i>
+                        <input class="form-control" type="password" id="password" name="password" required
+                               th:classappend="${errorClave != null} ? 'is-invalid'" autocomplete="new-password"
+                               placeholder="Mínimo 8, con letra y número">
+                        <div class="invalid-feedback" th:text="${errorClave}"></div>
+                    </div>
+                </div>
+                <button class="btn-g btn-mixto btn-pildora btn-nube"><i class="bi bi-check2-circle"></i> Guardar contraseña</button>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

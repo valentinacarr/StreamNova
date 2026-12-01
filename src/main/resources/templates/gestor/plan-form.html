@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Plan')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container py-4">
+    <a th:href="@{/gestor/planes}" class="small"><i class="bi bi-arrow-left"></i> Volver a planes</a>
+    <div class="sn-panel p-4 mt-2" style="max-width: 640px">
+        <h1 class="h4" th:text="${form.id == null} ? 'Publicar plan' : 'Ajustar plan'">Plan</h1>
+        <div th:replace="~{fragmentos :: alertas}"></div>
+        <form th:action="@{/gestor/planes/guardar}" th:object="${form}" method="post" novalidate>
+            <input type="hidden" th:field="*{id}">
+            <div class="mb-3">
+                <label class="form-label" for="servicio">Servicio de streaming</label>
+                <input class="form-control" th:field="*{servicio}" list="servicios" th:errorclass="is-invalid"
+                       placeholder="Elige uno o escribe uno nuevo">
+                <datalist id="servicios"><option th:each="s : ${servicios}" th:value="${s.nombre}"></option></datalist>
+                <div class="invalid-feedback" th:errors="*{servicio}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="nombre">Nombre del plan</label>
+                <input class="form-control" th:field="*{nombre}" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{nombre}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="descripcion">Descripción</label>
+                <textarea class="form-control" rows="2" th:field="*{descripcion}" maxlength="500"></textarea>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label class="form-label" for="precioCop">Precio (COP)</label>
+                    <input class="form-control" type="number" step="1" th:field="*{precioCop}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{precioCop}"></div>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="pantallas">Pantallas</label>
+                    <input class="form-control" type="number" min="1" max="10" th:field="*{pantallas}" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{pantallas}"></div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="motivo">Motivo del cambio <span th:if="${form.id == null}" class="text-secondary">(opcional)</span></label>
+                <input class="form-control" th:field="*{motivo}" th:errorclass="is-invalid" placeholder="Ej.: ajuste de precio del proveedor">
+                <div class="invalid-feedback" th:errors="*{motivo}"></div>
+            </div>
+            <p class="small text-secondary">Duración fija: 30 días (RN-01).</p>
+            <button class="btn btn-primary">Guardar</button>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

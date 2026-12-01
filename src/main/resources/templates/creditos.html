@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Créditos')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container py-4">
+    <div class="sn-panel p-4" style="max-width: 720px">
+        <h1 class="h4">Créditos</h1>
+        <h2 class="h6 mt-3">Información de títulos</h2>
+        <div class="d-flex align-items-center gap-3 mb-2">
+            <span class="badge fs-6" style="background:#0d253f;color:#01b4e4">TMDB</span>
+            <span class="small">The Movie Database</span>
+        </div>
+        <p class="small mb-2"><em>This product uses the TMDB API but is not endorsed or certified by TMDB.</em></p>
+        <p class="small text-secondary">En este prototipo los títulos destacados los registra el Gestor de catálogo en la base de datos local.
+            La consulta automática a TMDB está pendiente de aprobación, porque TMDB es una API REST externa.</p>
+        <h2 class="h6 mt-3">Pagos</h2>
+        <p class="small text-secondary">La pasarela de pagos es una simulación local (sandbox) del flujo de Wompi. No se procesan pagos reales
+            ni se guardan datos de tarjeta (RN-06).</p>
+        <h2 class="h6 mt-3">Datos</h2>
+        <p class="small text-secondary mb-0">Todos los datos son ficticios. Tratamiento de datos personales según la Ley 1581 de 2012.</p>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

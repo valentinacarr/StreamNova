@@ -1,0 +1,24 @@
+# Blueprint de Render: despliega StreamNova como servicio web gratuito con Docker.
+# La base MySQL vive en Aiven (plan gratis). Los datos de conexión se escriben en el panel de Render,
+# nunca en el repositorio (NFR-STR-002).
+services:
+  - type: web
+    name: streamnova
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: DB_URL            # jdbc:mysql://HOST:PUERTO/defaultdb?sslMode=REQUIRED&serverTimezone=UTC
+        sync: false
+      - key: DB_USER           # avnadmin
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_DIALECT
+        value: org.hibernate.dialect.MySQLDialect
+      - key: DB_SCRIPT_TOLERANTE
+        value: "true"
+      - key: PASARELA_SECRETO
+        generateValue: true
+      - key: BANDEJA_PRUEBAS   # demo: muestra los correos simulados (datos ficticios)
+        value: "true"

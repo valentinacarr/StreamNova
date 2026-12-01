@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Auditoría')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container py-4">
+    <h1 class="h3">Auditoría</h1>
+    <p class="text-secondary">Quién hizo qué y cuándo. Los registros son de solo lectura: nadie puede editarlos ni borrarlos.</p>
+    <form class="sn-panel p-3 row g-2 align-items-end mb-3" method="get" th:action="@{/auditor}">
+        <div class="col-md-3">
+            <label class="form-label small" for="usuario">Usuario</label>
+            <input class="form-control form-control-sm" id="usuario" name="usuario" th:value="${usuario}" placeholder="correo o parte">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small" for="accion">Acción</label>
+            <select class="form-select form-select-sm" id="accion" name="accion">
+                <option value="">Todas</option>
+                <option th:each="a : ${acciones}" th:value="${a}" th:text="${a}" th:selected="${a == accion}"></option>
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small" for="desde">Desde</label>
+            <input class="form-control form-control-sm" type="date" id="desde" name="desde" th:value="${desde}">
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small" for="hasta">Hasta</label>
+            <input class="form-control form-control-sm" type="date" id="hasta" name="hasta" th:value="${hasta}">
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button class="btn btn-sm btn-primary flex-fill"><i class="bi bi-funnel"></i> Filtrar</button>
+            <button class="btn btn-sm btn-outline-success" th:formaction="@{/auditor/exportar}" title="Exportar CSV"><i class="bi bi-download"></i> CSV</button>
+        </div>
+    </form>
+    <div th:replace="~{fragmentos :: alertas}"></div>
+    <div class="sn-panel p-3 table-responsive">
+        <table class="table table-sm mb-0 small">
+            <thead><tr><th>Fecha (UTC)</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>Antes</th><th>Después</th><th>Motivo</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${registros}">
+                <td class="text-nowrap" th:text="${@fmt.utc(r.fechaUtc)}">fecha</td>
+                <td th:text="${r.usuarioCorreo}">usuario</td>
+                <td><span class="badge text-bg-light border" th:text="${r.accion}">accion</span></td>
+                <td th:text="${r.entidad} + (${r.entidadId} != null ? ' #' + ${r.entidadId} : '')">entidad</td>
+                <td class="text-secondary" th:text="${r.estadoAnterior}"></td>
+                <td th:text="${r.estadoNuevo}"></td>
+                <td class="text-secondary" th:text="${r.motivo}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="small text-secondary mt-2" th:text="${#lists.size(registros)} + ' registro(s)'"></p>
+</main>
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

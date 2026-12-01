@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head('Personal y accesos')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <h1 class="h3">Personal y accesos</h1>
+            <p class="text-secondary">Da acceso a cada persona con el rol de su función y retíralo cuando deje esa función. El historial se conserva.</p>
+        </div>
+        <form th:action="@{/admin/proceso-diario}" method="post" class="m-0" title="Marca vencidas y envía avisos de vencimiento (HU-12, HU-13)">
+            <button class="btn btn-primary"><i class="bi bi-arrow-repeat"></i> Ejecutar proceso diario</button>
+        </form>
+    </div>
+    <div th:replace="~{fragmentos :: alertas}"></div>
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="sn-panel p-4">
+                <h2 class="h6"><i class="bi bi-person-plus"></i> Dar acceso</h2>
+                <form th:action="@{/admin/personal}" th:object="${form}" method="post" novalidate>
+                    <div class="mb-2">
+                        <label class="form-label small" for="nombre">Nombre</label>
+                        <input class="form-control form-control-sm" th:field="*{nombre}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small" for="correo">Correo</label>
+                        <input class="form-control form-control-sm" type="email" th:field="*{correo}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{correo}"></div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small" for="rol">Rol</label>
+                        <select class="form-select form-select-sm" th:field="*{rol}" th:errorclass="is-invalid">
+                            <option value="">Elige un rol…</option>
+                            <option th:each="r : ${roles}" th:value="${r.codigo}" th:text="${r.nombre}">Rol</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{rol}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small" for="passwordTemporal">Contraseña temporal</label>
+                        <input class="form-control form-control-sm" type="password" th:field="*{passwordTemporal}" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{passwordTemporal}"></div>
+                    </div>
+                    <button class="btn btn-primary btn-sm w-100">Dar acceso</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="sn-panel p-3 table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="u : ${usuarios}" th:classappend="${!u.activo} ? 'text-secondary'">
+                        <td th:text="${u.nombre}">Nombre</td>
+                        <td class="small" th:text="${u.correo}">correo</td>
+                        <td><span class="badge text-bg-light border" th:text="${u.rol.nombre}">rol</span></td>
+                        <td>
+                            <span th:if="${u.activo}" class="badge text-bg-success">Activo</span>
+                            <span th:unless="${u.activo}" class="badge text-bg-secondary">Sin acceso</span>
+                        </td>
+                        <td class="text-end">
+                            <form th:if="${u.activo and u.correo != #authentication.name}" th:action="@{/admin/personal/{id}/retirar(id=${u.id})}" method="post" class="m-0"
+                                  onsubmit="return confirm('¿Retirar el acceso a esta persona?');">
+                                <button class="btn btn-sm btn-outline-danger">Retirar acceso</button>
+                            </form>
+                            <form th:unless="${u.activo}" th:action="@{/admin/personal/{id}/restaurar(id=${u.id})}" method="post" class="m-0">
+                                <button class="btn btn-sm btn-outline-success">Restaurar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

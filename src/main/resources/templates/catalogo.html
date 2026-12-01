@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head('Catálogo')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+        <div>
+            <h1 class="h3 mb-0">Catálogo de planes</h1>
+            <p class="text-secondary mb-0">Compara por precio, duración y número de pantallas.</p>
+        </div>
+        <form class="d-flex flex-wrap gap-2" method="get" th:action="@{/catalogo}">
+            <select class="form-select form-select-sm w-auto" name="servicio" onchange="this.form.submit()" aria-label="Servicio">
+                <option value="">Todos los servicios</option>
+                <option th:each="s : ${servicios}" th:value="${s.id}" th:text="${s.nombre}"
+                        th:selected="${s.id == servicioSel}">Servicio</option>
+            </select>
+            <select class="form-select form-select-sm w-auto" name="orden" onchange="this.form.submit()" aria-label="Ordenar">
+                <option value="precio" th:selected="${orden == 'precio'}">Menor precio</option>
+                <option value="pantallas" th:selected="${orden == 'pantallas'}">Más pantallas</option>
+            </select>
+        </form>
+    </div>
+
+    <div th:replace="~{fragmentos :: alertas}"></div>
+
+    <div class="row g-3">
+        <div class="col-sm-6 col-lg-4" th:each="p : ${planes}">
+            <div class="card sn-card h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="sn-servicio" th:text="${p.servicio.nombre}">Servicio</div>
+                    <h2 class="h5" th:text="${p.nombre}">Plan</h2>
+                    <p class="small text-secondary flex-grow-1" th:text="${p.descripcion}">Descripción</p>
+                    <div class="sn-precio" th:text="${@fmt.cop(p.precioCop)}">$0</div>
+                    <ul class="list-unstyled small mb-3">
+                        <li><i class="bi bi-calendar3"></i> <span th:text="${p.duracionDias}">30</span> días</li>
+                        <li><i class="bi bi-tv"></i> <span th:text="${p.pantallas}">1</span> pantalla(s)</li>
+                    </ul>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-outline-primary btn-sm" th:href="@{/catalogo/{id}(id=${p.id})}">Ver ficha</a>
+                        <form th:action="@{/cliente/comprar/{id}(id=${p.id})}" method="post" class="m-0"
+                              sec:authorize="hasRole('CLIENTE')">
+                            <button class="btn btn-warning btn-sm"><i class="bi bi-cart"></i> Comprar</button>
+                        </form>
+                        <a class="btn btn-warning btn-sm" th:href="@{/login}" sec:authorize="!isAuthenticated()">Entrar para comprar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p class="text-secondary mt-3 small" th:text="${#lists.size(planes)} + ' plan(es) a la venta'"></p>
+</main>
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

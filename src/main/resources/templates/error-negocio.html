@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Aviso')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container py-5">
+    <div class="sn-panel sn-auth mx-auto p-4 text-center">
+        <i class="bi bi-sign-stop text-danger display-5"></i>
+        <h1 class="h4 mt-2" th:text="${error.name()}">CODIGO</h1>
+        <p class="text-secondary" th:text="${error.mensaje}">mensaje</p>
+        <a class="btn btn-outline-primary" th:href="@{/inicio}">Ir a mi inicio</a>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos :: head(${plan.nombre})}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container py-4">
+    <a th:href="@{/catalogo}" class="small"><i class="bi bi-arrow-left"></i> Volver al catálogo</a>
+    <div class="sn-panel p-4 mt-2 mb-4">
+        <div class="sn-servicio" th:text="${plan.servicio.nombre}">Servicio</div>
+        <h1 class="h3" th:text="${plan.nombre}">Plan</h1>
+        <p class="text-secondary" th:text="${plan.descripcion}">Descripción</p>
+        <div class="row text-center g-3 my-2">
+            <div class="col-4"><div class="sn-precio" th:text="${@fmt.cop(plan.precioCop)}">$0</div><div class="small text-secondary">Precio COP</div></div>
+            <div class="col-4"><div class="sn-precio" th:text="${plan.duracionDias}">30</div><div class="small text-secondary">Días</div></div>
+            <div class="col-4"><div class="sn-precio" th:text="${plan.pantallas}">1</div><div class="small text-secondary">Pantallas</div></div>
+        </div>
+        <form th:action="@{/cliente/comprar/{id}(id=${plan.id})}" method="post" sec:authorize="hasRole('CLIENTE')">
+            <button class="btn btn-warning"><i class="bi bi-cart"></i> Comprar este plan</button>
+        </form>
+        <a class="btn btn-warning" th:href="@{/login}" sec:authorize="!isAuthenticated()">Entrar para comprar</a>
+    </div>
+
+    <!-- HU-06: títulos destacados. Si no hay títulos, la sección no aparece (REQ-STR-019). -->
+    <section th:if="${!#lists.isEmpty(plan.titulos)}">
+        <h2 class="h5 mb-3">Algunos títulos que incluye</h2>
+        <div class="row g-3">
+            <div class="col-6 col-md-4 col-lg-2" th:each="t : ${plan.titulos}" style="min-width: 180px">
+                <div class="card sn-card h-100">
+                    <img th:if="${t.posterUrl != null}" th:src="${t.posterUrl}" th:alt="'Póster de ' + ${t.titulo}" class="sn-poster" loading="lazy">
+                    <div th:unless="${t.posterUrl != null}" class="sn-poster-vacio" th:text="${t.inicial}">T</div>
+                    <div class="card-body p-2">
+                        <h3 class="h6 mb-1" th:text="${t.titulo}">Título</h3>
+                        <p class="small text-secondary mb-0" th:text="${t.sinopsis}">Sinopsis</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="small text-secondary mt-2 mb-0">Información de títulos: ver <a th:href="@{/creditos}">créditos</a>.</p>
+    </section>
+</main>
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

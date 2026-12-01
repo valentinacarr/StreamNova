@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Mis compras')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main class="container py-4">
+    <h1 class="h3">Mis compras</h1>
+    <p class="text-secondary">Solo ves tus propias órdenes, de la más reciente a la más antigua.</p>
+    <div th:replace="~{fragmentos :: alertas}"></div>
+    <div class="sn-panel p-3 table-responsive">
+        <table class="table mb-0">
+            <thead><tr><th>Código</th><th>Plan</th><th>Fecha</th><th class="text-end">Monto</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${ordenes}">
+                <td><code th:text="${o.codigo}">SN-</code></td>
+                <td th:text="${o.plan.nombre}">Plan</td>
+                <td th:text="${@fmt.fecha(o.creadaEn)}">fecha</td>
+                <td class="text-end" th:text="${@fmt.cop(o.montoCop)}">$0</td>
+                <td><span class="badge"
+                          th:classappend="${o.estado.name() == 'PAGADA'} ? 'text-bg-success' : (${o.estado.name() == 'FALLIDA'} ? 'text-bg-danger' : 'text-bg-secondary')"
+                          th:text="${o.estado}">estado</span></td>
+                <td class="text-end text-nowrap">
+                    <a th:if="${o.estado.name() == 'PENDIENTE'}" class="btn btn-sm btn-warning"
+                       th:href="@{/pasarela/checkout/{c}(c=${o.codigo})}">Pagar</a>
+                    <a class="btn btn-sm btn-outline-primary" th:href="@{/cliente/compras/{c}(c=${o.codigo})}">Ver</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(ordenes)}"><td colspan="6" class="text-center text-secondary py-4">
+                Aún no tienes compras. <a th:href="@{/catalogo}">Mira el catálogo</a>.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>

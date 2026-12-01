@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Recuperar acceso')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+<main>
+    <div class="container py-5">
+        <div class="vidrio formulario sn-auth mx-auto entrada" data-tilt>
+            <h2><i class="bi bi-key"></i> Recuperar mi acceso</h2>
+            <div th:replace="~{fragmentos :: alertas}"></div>
+            <div th:if="${enviado}" class="alert alert-success">
+                Si el correo está registrado, te enviamos un enlace para definir una contraseña nueva.
+                El enlace sirve una sola vez y vence en 30 minutos.
+            </div>
+            <form th:action="@{/recuperar}" method="post" novalidate>
+                <div class="mb-4">
+                    <label class="etiqueta form-label" for="correo">Correo de tu cuenta</label>
+                    <div class="campo">
+                        <i class="bi bi-envelope"></i>
+                        <input class="form-control" type="email" id="correo" name="correo" required autocomplete="email" placeholder="tu@correo.com">
+                    </div>
+                </div>
+                <button class="btn-g btn-mixto btn-pildora btn-nube"><i class="bi bi-send"></i> Enviarme el enlace</button>
+            </form>
+            <p class="small text-secondary mt-3 mb-0">
+                <a th:href="@{/login}">Volver a entrar</a> ·
+                En este prototipo el correo es simulado: ábrelo en la <a th:href="@{/dev/bandeja}">bandeja de pruebas</a>.
+            </p>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos :: footer}"></footer>
+</body>
+</html>
